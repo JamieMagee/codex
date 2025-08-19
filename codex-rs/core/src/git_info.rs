@@ -83,6 +83,33 @@ pub async fn collect_git_info(cwd: &Path) -> Option<GitInfo> {
     Some(git_info)
 }
 
+/// Produce a concise, human-readable summary string for `GitInfo`.
+/// Example: "commit abcdef1, branch main, remote https://github.com/...".
+/// Returns "none" when no details are available.
+pub fn format_git_info(info: Option<GitInfo>) -> String {
+    match info {
+        Some(info) => {
+            let mut parts: Vec<String> = Vec::new();
+            if let Some(hash) = info.commit_hash {
+                let short = &hash[..std::cmp::min(7, hash.len())];
+                parts.push(format!("commit {short}"));
+            }
+            if let Some(branch) = info.branch {
+                parts.push(format!("branch {branch}"));
+            }
+            if let Some(url) = info.repository_url {
+                parts.push(format!("remote {url}"));
+            }
+            if parts.is_empty() {
+                "none".to_string()
+            } else {
+                parts.join(", ")
+            }
+        }
+        None => "none".to_string(),
+    }
+}
+
 /// Run a git command with a timeout to prevent blocking on large repositories
 async fn run_git_command_with_timeout(args: &[&str], cwd: &Path) -> Option<std::process::Output> {
     let result = timeout(

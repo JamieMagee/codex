@@ -28,6 +28,7 @@ pub(crate) struct EnvironmentContext {
     pub approval_policy: AskForApproval,
     pub sandbox_mode: SandboxMode,
     pub network_access: NetworkAccess,
+    pub git_info: String,
 }
 
 impl EnvironmentContext {
@@ -35,6 +36,7 @@ impl EnvironmentContext {
         cwd: PathBuf,
         approval_policy: AskForApproval,
         sandbox_policy: SandboxPolicy,
+        git_info: String,
     ) -> Self {
         Self {
             cwd,
@@ -55,6 +57,7 @@ impl EnvironmentContext {
                     }
                 }
             },
+            git_info,
         }
     }
 }
@@ -69,6 +72,7 @@ impl Display for EnvironmentContext {
         writeln!(f, "Approval policy: {}", self.approval_policy)?;
         writeln!(f, "Sandbox mode: {}", self.sandbox_mode)?;
         writeln!(f, "Network access: {}", self.network_access)?;
+        writeln!(f, "Git info: {}", self.git_info)?;
         Ok(())
     }
 }
